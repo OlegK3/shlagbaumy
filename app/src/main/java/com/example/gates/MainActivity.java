@@ -111,6 +111,10 @@ public class MainActivity extends Activity {
         editing = !anyNumber && !prefs.contains("gates_json");
         applyMode();
         askPermissions();
+
+        // RuStore: проверка обновления и (после 10 звонков) просьба оценить
+        RuStoreHelper.checkUpdate(this);
+        handler.postDelayed(() -> RuStoreHelper.maybeAskReview(this), 4000);
     }
 
     // ---------- данные ----------
@@ -345,6 +349,7 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Не удалось позвонить. Проверьте разрешение на звонки.", Toast.LENGTH_LONG).show();
             return;
         }
+        RuStoreHelper.countCall(this);
         handler.removeCallbacks(hangup);
         if (hangupSec > 0) {
             handler.postDelayed(hangup, hangupSec * 1000L);

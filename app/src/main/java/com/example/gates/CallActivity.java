@@ -59,6 +59,7 @@ public class CallActivity extends Activity {
             return;
         }
 
+        RuStoreHelper.countCall(this);
         int sec = GateStore.prefs(this).getInt("sec", 5);
         scheduleHangup(getApplicationContext(), sec);
         finish();
