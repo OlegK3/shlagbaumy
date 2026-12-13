@@ -50,7 +50,7 @@ final class RuStoreHelper {
         long now = System.currentTimeMillis();
         if (now - p.getLong("upd_check", 0) < UPDATE_CHECK_INTERVAL_MS) return;
         try {
-            var m = RuStoreAppUpdateManagerFactory.create(a.getApplicationContext());
+            var m = RuStoreAppUpdateManagerFactory.INSTANCE.create(a.getApplicationContext());
 
             // Когда обновление скачано — спросить, ставить ли сейчас.
             m.registerListener(state -> {
@@ -92,7 +92,7 @@ final class RuStoreHelper {
         if (p.getBoolean("review_asked", false)) return;
         if (p.getInt("calls_ok", 0) < REVIEW_AFTER_CALLS) return;
         try {
-            var m = RuStoreReviewManagerFactory.create(a.getApplicationContext());
+            var m = RuStoreReviewManagerFactory.INSTANCE.create(a.getApplicationContext());
             m.requestReviewFlow()
                     .addOnSuccessListener(info -> {
                         p.edit().putBoolean("review_asked", true).apply();
