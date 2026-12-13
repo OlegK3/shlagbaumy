@@ -60,6 +60,7 @@ public class CallActivity extends Activity {
         }
 
         RuStoreHelper.countCall(this);
+        Analytics.event("widget_call");
         int sec = GateStore.prefs(this).getInt("sec", 5);
         scheduleHangup(getApplicationContext(), sec);
         finish();

@@ -34,9 +34,12 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.yandex.mobile.ads.banner.BannerAdEventListener;
 import com.yandex.mobile.ads.banner.BannerAdSize;
 import com.yandex.mobile.ads.banner.BannerAdView;
 import com.yandex.mobile.ads.common.AdRequest;
+import com.yandex.mobile.ads.common.AdRequestError;
+import com.yandex.mobile.ads.common.ImpressionData;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -166,6 +169,7 @@ public class MainActivity extends Activity {
     }
 
     private void saveAll() {
+        java.util.Set<String> idsBefore = savedIds();
         collectFields();
         for (Gate g : gates) {
             g.in = cleanNumber(g.in);
@@ -205,6 +209,28 @@ public class MainActivity extends Activity {
                 .putString("sim", simKey)
                 .apply();
         ShlagbaumWidget.refreshAll(this);
+
+        // Аналитика: считаем только фактически сохранённые изменения (без названий и номеров).
+        java.util.Set<String> idsAfter = new java.util.HashSet<>();
+        for (Gate g : gates) idsAfter.add(g.id);
+        for (String id : idsAfter) if (!idsBefore.contains(id)) Analytics.event("barrier_added");
+        for (String id : idsBefore) if (!idsAfter.contains(id)) Analytics.event("barrier_deleted");
+    }
+
+    /** Идентификаторы шлагбаумов, сохранённых до этого момента. */
+    private java.util.Set<String> savedIds() {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        String json = prefs.getString("gates_json", null);
+        if (json == null) return ids;
+        try {
+            JSONArray a = new JSONArray(json);
+            for (int i = 0; i < a.length(); i++) {
+                String id = a.getJSONObject(i).optString("id", "");
+                if (!id.isEmpty()) ids.add(id);
+            }
+        } catch (JSONException ignored) {
+        }
+        return ids;
     }
 
     // ---------- номера ----------
@@ -350,6 +376,7 @@ public class MainActivity extends Activity {
             return;
         }
         RuStoreHelper.countCall(this);
+        Analytics.event("barrier_call");
         handler.removeCallbacks(hangup);
         if (hangupSec > 0) {
             handler.postDelayed(hangup, hangupSec * 1000L);
@@ -618,6 +645,16 @@ public class MainActivity extends Activity {
                 / getResources().getDisplayMetrics().density);
         int widthDp = Math.max(280, screenDp - 32);
         banner.setAdSize(BannerAdSize.sticky(this, widthDp));
+        banner.setBannerAdEventListener(new BannerAdEventListener() {
+            public void onAdLoaded() {}
+            public void onAdFailedToLoad(AdRequestError error) {}
+            public void onAdClicked() {}
+            public void onLeftApplication() {}
+            public void onReturnedToApplication() {}
+            public void onImpression(ImpressionData impressionData) {
+                Analytics.event("ad_impression");
+            }
+        });
         banner.loadAd(new AdRequest.Builder(AD_UNIT_ID).build());
         return banner;
     }

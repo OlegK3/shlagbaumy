@@ -38,6 +38,7 @@ android {
 
 dependencies {
     implementation 'com.yandex.android:mobileads:8.8.0'
+    implementation 'io.appmetrica.analytics:analytics:8.6.0'
     implementation platform('ru.rustore.sdk:bom:2026.10.01')
     implementation 'ru.rustore.sdk:appupdate'
     implementation 'ru.rustore.sdk:review'
